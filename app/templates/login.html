@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Login - TV2IBKR{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-20 px-4">
+    <div class="w-full max-w-md">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <a href="/" class="inline-flex items-center space-x-3 mb-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <span class="text-2xl font-bold">TV<span class="text-emerald-400">2</span>IBKR</span>
+            </a>
+            <p class="text-zinc-400">
+                {% if active_tab == 'signup' %}
+                Create your account to start trading
+                {% else %}
+                Welcome back! Log in to continue.
+                {% endif %}
+            </p>
+        </div>
+        
+        <!-- Error/Success Messages -->
+        {% if error %}
+        <div class="mb-6 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+            {{ error }}
+        </div>
+        {% endif %}
+        
+        {% if message %}
+        <div class="mb-6 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">
+            {{ message }}
+        </div>
+        {% endif %}
+        
+        <!-- Auth Card -->
+        <div class="glass-card rounded-2xl p-8">
+            <!-- Tab Switcher -->
+            <div class="flex mb-8 bg-zinc-900/50 rounded-lg p-1">
+                <button 
+                    onclick="switchTab('login')"
+                    id="login-tab-btn"
+                    class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 {% if active_tab != 'signup' %}bg-zinc-700 text-white{% else %}text-zinc-400 hover:text-white{% endif %}"
+                >
+                    Log In
+                </button>
+                <button 
+                    onclick="switchTab('signup')"
+                    id="signup-tab-btn"
+                    class="flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-all duration-200 {% if active_tab == 'signup' %}bg-zinc-700 text-white{% else %}text-zinc-400 hover:text-white{% endif %}"
+                >
+                    Sign Up
+                </button>
+            </div>
+            
+            <!-- Login Form -->
+            <form 
+                id="login-form" 
+                action="/api/auth/login-form" 
+                method="POST"
+                class="space-y-6 {% if active_tab == 'signup' %}hidden{% endif %}"
+            >
+                <input type="hidden" name="next" value="{{ next }}">
+                
+                <div>
+                    <label for="login-email" class="block text-sm font-medium text-zinc-300 mb-2">Email</label>
+                    <input 
+                        type="email" 
+                        id="login-email" 
+                        name="email" 
+                        required 
+                        class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                        placeholder="trader@example.com"
+                    >
+                </div>
+                
+                <div>
+                    <label for="login-password" class="block text-sm font-medium text-zinc-300 mb-2">Password</label>
+                    <input 
+                        type="password" 
+                        id="login-password" 
+                        name="password" 
+                        required 
+                        class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                        placeholder="••••••••"
+                    >
+                </div>
+                
+                <button 
+                    type="submit"
+                    class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-[1.02] shadow-lg shadow-emerald-500/20"
+                >
+                    Log In
+                </button>
+            </form>
+            
+            <!-- Signup Form -->
+            <form 
+                id="signup-form" 
+                action="/api/auth/signup-form" 
+                method="POST"
+                class="space-y-6 {% if active_tab != 'signup' %}hidden{% endif %}"
+            >
+                <div>
+                    <label for="signup-name" class="block text-sm font-medium text-zinc-300 mb-2">Full Name <span class="text-zinc-500">(optional)</span></label>
+                    <input 
+                        type="text" 
+                        id="signup-name" 
+                        name="full_name" 
+                        class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                        placeholder="John Doe"
+                    >
+                </div>
+                
+                <div>
+                    <label for="signup-email" class="block text-sm font-medium text-zinc-300 mb-2">Email</label>
+                    <input 
+                        type="email" 
+                        id="signup-email" 
+                        name="email" 
+                        required 
+                        class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                        placeholder="trader@example.com"
+                    >
+                </div>
+                
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-zinc-300 mb-2">Password</label>
+                    <input 
+                        type="password" 
+                        id="signup-password" 
+                        name="password" 
+                        required 
+                        minlength="8"
+                        class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                        placeholder="••••••••"
+                    >
+                    <p class="mt-2 text-xs text-zinc-500">Minimum 8 characters</p>
+                </div>
+                
+                <button 
+                    type="submit"
+                    class="w-full py-3 px-4 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-[1.02] shadow-lg shadow-emerald-500/20"
+                >
+                    Create Account
+                </button>
+            </form>
+            
+            <!-- Divider -->
+            <div class="relative my-8">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-zinc-700"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-zinc-800/80 text-zinc-500">or continue with</span>
+                </div>
+            </div>
+            
+            <!-- Social Login (placeholder) -->
+            <button 
+                disabled
+                class="w-full py-3 px-4 border border-zinc-700 rounded-lg flex items-center justify-center space-x-2 text-zinc-400 cursor-not-allowed opacity-50"
+            >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"/>
+                </svg>
+                <span>Google (Coming Soon)</span>
+            </button>
+        </div>
+        
+        <!-- Legal Links -->
+        <p class="text-center text-xs text-zinc-500 mt-6">
+            By signing up, you agree to our 
+            <a href="#" class="text-emerald-400 hover:underline">Terms of Service</a> 
+            and 
+            <a href="#" class="text-emerald-400 hover:underline">Privacy Policy</a>.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTab(tab) {
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const loginBtn = document.getElementById('login-tab-btn');
+        const signupBtn = document.getElementById('signup-tab-btn');
+        
+        if (tab === 'login') {
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+            loginBtn.classList.add('bg-zinc-700', 'text-white');
+            loginBtn.classList.remove('text-zinc-400');
+            signupBtn.classList.remove('bg-zinc-700', 'text-white');
+            signupBtn.classList.add('text-zinc-400');
+        } else {
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+            signupBtn.classList.add('bg-zinc-700', 'text-white');
+            signupBtn.classList.remove('text-zinc-400');
+            loginBtn.classList.remove('bg-zinc-700', 'text-white');
+            loginBtn.classList.add('text-zinc-400');
+        }
+        
+        // Update URL without reload
+        const newUrl = tab === 'signup' ? '/login?tab=signup' : '/login';
+        history.replaceState(null, '', newUrl);
+    }
+</script>
+{% endblock %}
+

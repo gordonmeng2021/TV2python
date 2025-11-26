@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - TV2IBKR{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Page Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold mb-2">Trading Dashboard</h1>
+        <p class="text-zinc-400">Manage your bot and monitor performance</p>
+    </div>
+    
+    <!-- Success Toast -->
+    {% if saved %}
+    <div class="mb-6 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">
+        Settings saved successfully!
+    </div>
+    {% endif %}
+    
+    <!-- Main Grid -->
+    <div class="grid lg:grid-cols-3 gap-6">
+        <!-- Left Column: Status & Controls -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Status Card -->
+            <div class="glass-card rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold">Bot Status</h2>
+                    <div id="status-indicator" hx-get="/api/status" hx-trigger="load, every 2s" hx-swap="innerHTML">
+                        <!-- Status will be loaded via HTMX -->
+                        <div class="flex items-center space-x-2">
+                            <div class="animate-pulse w-4 h-4 bg-zinc-700 rounded-full"></div>
+                            <span class="text-zinc-500">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Area -->
+                <div id="action-area">
+                    {% if session and session.status.value in ['connected', 'waiting_2fa', 'starting'] %}
+                    <button 
+                        hx-post="/api/stop-bot" 
+                        hx-target="#action-area"
+                        hx-swap="innerHTML"
+                        class="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-[1.02] shadow-lg shadow-red-500/20"
+                    >
+                        <span class="flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"></path>
+                            </svg>
+                            <span>STOP BOT</span>
+                        </span>
+                    </button>
+                    {% else %}
+                    <button 
+                        hx-post="/api/start-bot" 
+                        hx-target="#action-area"
+                        hx-swap="innerHTML"
+                        hx-indicator="#loading-spinner"
+                        class="w-full py-4 px-6 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-[1.02] shadow-lg shadow-emerald-500/20"
+                    >
+                        <span class="flex items-center justify-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <span>START BOT</span>
+                        </span>
+                    </button>
+                    {% endif %}
+                </div>
+                
+                <!-- Loading Spinner -->
+                <div id="loading-spinner" class="htmx-indicator flex justify-center mt-4">
+                    <svg class="animate-spin h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Capital Card -->
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-xl font-bold mb-6">Account Capital</h2>
+                <div id="capital-display" hx-get="/api/capital" hx-trigger="load, every 5s" hx-swap="innerHTML">
+                    <!-- Capital will be loaded via HTMX -->
+                    <div class="text-center py-8">
+                        <div class="animate-pulse space-y-4">
+                            <div class="h-8 bg-zinc-800 rounded w-1/2 mx-auto"></div>
+                            <div class="h-6 bg-zinc-800 rounded w-1/3 mx-auto"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Webhook Configuration -->
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-xl font-bold mb-6">TradingView Webhook Setup</h2>
+                <div id="webhook-config" hx-get="/api/webhook-config" hx-trigger="load" hx-swap="innerHTML">
+                    <!-- Config will be loaded via HTMX -->
+                    <div class="animate-pulse space-y-4">
+                        <div class="h-12 bg-zinc-800 rounded"></div>
+                        <div class="h-32 bg-zinc-800 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column: Settings -->
+        <div class="space-y-6">
+            <!-- IBKR Credentials Card -->
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-xl font-bold mb-6">IBKR Settings</h2>
+                
+                <form action="/api/settings" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-2">IBKR Username</label>
+                        <input 
+                            type="text" 
+                            name="ib_username" 
+                            value="{{ bot_settings.ib_username if bot_settings and bot_settings.ib_username else '' }}"
+                            class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                            placeholder="Your IBKR username"
+                        >
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-2">IBKR Password</label>
+                        <input 
+                            type="password" 
+                            name="ib_password"
+                            class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white placeholder-zinc-500 transition-colors"
+                            placeholder="{% if bot_settings and bot_settings.ib_password_encrypted %}••••••••{% else %}Your IBKR password{% endif %}"
+                        >
+                        <p class="mt-2 text-xs text-zinc-500">
+                            <svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                            Encrypted at rest, never sent to frontend
+                        </p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-zinc-400 mb-2">Trading Mode</label>
+                        <select 
+                            name="trading_mode"
+                            class="w-full px-4 py-3 bg-zinc-900/50 border border-zinc-700 rounded-lg focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 text-white transition-colors"
+                        >
+                            <option value="paper" {% if not bot_settings or bot_settings.trading_mode == 'paper' %}selected{% endif %}>Paper Trading (Demo)</option>
+                            <option value="live" {% if bot_settings and bot_settings.trading_mode == 'live' %}selected{% endif %}>Live Trading</option>
+                        </select>
+                    </div>
+                    
+                    <button 
+                        type="submit"
+                        class="w-full py-3 px-4 bg-zinc-700 hover:bg-zinc-600 text-white font-semibold rounded-lg transition-all duration-200"
+                    >
+                        Save Settings
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Quick Stats -->
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-xl font-bold mb-6">Quick Info</h2>
+                <div class="space-y-4">
+                    <div class="flex justify-between items-center py-2 border-b border-zinc-700/50">
+                        <span class="text-zinc-400 text-sm">User ID</span>
+                        <span class="font-mono text-sm text-zinc-300">{{ user.id }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-zinc-700/50">
+                        <span class="text-zinc-400 text-sm">Email</span>
+                        <span class="text-sm text-zinc-300">{{ user.email }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-zinc-700/50">
+                        <span class="text-zinc-400 text-sm">Member Since</span>
+                        <span class="text-sm text-zinc-300">{{ user.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2">
+                        <span class="text-zinc-400 text-sm">Webhook Token</span>
+                        <button 
+                            onclick="copyToClipboard('webhook-token')"
+                            class="text-emerald-400 hover:text-emerald-300 text-sm flex items-center space-x-1"
+                        >
+                            <span>Copy</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <input type="hidden" id="webhook-token" value="{{ user.webhook_token }}">
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="glass-card rounded-2xl p-6 border border-red-500/20">
+                <h2 class="text-lg font-bold mb-4 text-red-400">Danger Zone</h2>
+                <p class="text-sm text-zinc-400 mb-4">
+                    Regenerate your webhook token if you believe it has been compromised.
+                </p>
+                <button 
+                    onclick="if(confirm('Are you sure? This will invalidate all existing TradingView alerts.')) { /* TODO: implement */ }"
+                    class="w-full py-2 px-4 border border-red-500/30 hover:bg-red-500/10 text-red-400 font-medium rounded-lg transition-colors text-sm"
+                >
+                    Regenerate Token
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

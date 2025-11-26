@@ -1,0 +1,44 @@
+# ===================================================
+# Low-Latency IBKR Trading Bridge - Dependencies
+# ===================================================
+# Optimized for HFT operations with minimal overhead
+
+# Web Framework - Async-first for maximum throughput
+fastapi==0.109.2
+uvicorn[standard]==0.27.1  # Includes uvloop for event loop optimization
+
+# Database ORM - SQLModel combines SQLAlchemy + Pydantic
+sqlmodel==0.0.14
+aiosqlite==0.19.0  # Async SQLite support
+
+# Authentication
+passlib[bcrypt]==1.7.4  # Password hashing with bcrypt
+python-jose[cryptography]==3.3.0  # JWT token handling
+python-multipart==0.0.9  # Form data parsing
+
+# Broker API
+ib_insync==0.9.86  # Interactive Brokers async API
+
+# Docker Orchestration
+docker==7.0.0  # Docker SDK for Python
+
+# Templating & Frontend
+jinja2==3.1.3  # Server-side templating
+aiofiles==23.2.1  # Async file serving
+
+# Caching & State (Optional but recommended)
+redis==5.0.1  # For distributed state if scaling horizontally
+
+# Security
+cryptography==42.0.2  # For encrypting IB credentials at rest
+
+# Utilities
+pydantic==2.6.1  # Data validation (included with FastAPI)
+pydantic-settings==2.1.0  # Settings management
+httpx==0.26.0  # Async HTTP client for testing
+
+# Development & Testing
+pytest==8.0.0
+pytest-asyncio==0.23.4
+pytest-benchmark==4.0.0  # For latency benchmarks
+
